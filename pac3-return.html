@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-YAgx7X7NeJ64sCnM474kny1oDc5/RBZcnZnceGOxh3o='; style-src 'unsafe-inline'">
+  <title>Возврат из Meta · Personal Ads Control 3</title>
+  <style>
+    body { margin:0; min-height:100vh; display:grid; place-items:center; background:#f6f6fa;
+      font:17px/1.5 system-ui,sans-serif; color:#211d35 }
+    main { margin:1rem; max-width:27rem; padding:2rem; border:1px solid #e2dfef;
+      border-radius:1.25rem; background:white; box-shadow:0 10px 36px #211d3509 }
+    strong { color:#5133b0; font-size:.9rem }
+    h1 { font-size:1.4rem; line-height:1.25 }
+    p { margin:0; color:#605d76 }
+  </style>
+</head>
+<body>
+  <main>
+    <strong>Personal Ads Control 3</strong>
+    <h1>Возврат из Meta</h1>
+    <p>Откройте новую ссылку из тестового дашборда на том же Mac и в том же профиле браузера, где вы входили в Facebook.</p>
+  </main>
+  <script>
+// This site has no backend, login form, analytics, or configurable destination.
+// Only the Mac with the pending state and its matching HttpOnly cookie can finish.
+(() => {
+  const {origin, pathname, search, hash} = location;
+  history.replaceState(null, '', pathname);
+  if (origin !== 'https://bgd69.github.io' || pathname !== '/personal-ads-control-policies/pac3-return.html'
+      || (hash && hash !== '#_=_') || search.length > 8192) return;
+
+  const input = new URLSearchParams(search);
+  const keys = ['state', 'code', 'error', 'error_code', 'error_reason', 'error_description'];
+  if ([...input.keys()].some(k => !keys.includes(k) || input.getAll(k).length !== 1)) return;
+  const state = input.get('state') || '';
+  if (!/^[A-Za-z0-9_-]{43}$/.test(state)) return;
+  const output = new URL('http://localhost:4586/meta/oauth/callback');
+  output.searchParams.set('state', state);
+  if (input.has('code')) {
+    const code = input.get('code');
+    if (input.size !== 2 || !/^[A-Za-z0-9_.~-]{10,4096}$/.test(code)) return;
+    output.searchParams.set('code', code);
+  } else {
+    if (!input.has('error') && !input.has('error_code') && !input.has('error_reason')) return;
+    output.searchParams.set('error', input.get('error') === 'access_denied' ? 'access_denied' : 'denied');
+    if (input.get('error_reason') === 'user_denied') output.searchParams.set('error_reason', 'user_denied');
+    if (/^\d{1,9}$/.test(input.get('error_code') || '')) output.searchParams.set('error_code', input.get('error_code'));
+  }
+  document.querySelector('p').textContent = 'Возвращаемся в тестовый дашборд на этом Mac…';
+  location.replace(output.href);
+})();
+</script>
+</body>
+</html>
